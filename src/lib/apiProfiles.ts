@@ -343,6 +343,7 @@ export function switchApiProfileProvider(profile: ApiProfile, provider: ApiProvi
       responseFormatB64Json: profile.responseFormatB64Json,
       streamImages: profile.streamImages,
       streamPartialImages: profile.streamPartialImages,
+      extraHeaders: profile.extraHeaders,
     },
   }
   const savedDraft = providerDrafts[provider]
@@ -359,6 +360,7 @@ export function switchApiProfileProvider(profile: ApiProfile, provider: ApiProvi
       responseFormatB64Json: savedDraft?.responseFormatB64Json,
       streamImages: false,
       streamPartialImages: savedDraft?.streamPartialImages ?? DEFAULT_STREAM_PARTIAL_IMAGES,
+      extraHeaders: savedDraft?.extraHeaders,
       providerDrafts,
     }
   }
@@ -376,6 +378,7 @@ export function switchApiProfileProvider(profile: ApiProfile, provider: ApiProvi
       responseFormatB64Json: savedDraft?.responseFormatB64Json,
       streamImages: false,
       streamPartialImages: savedDraft?.streamPartialImages ?? DEFAULT_STREAM_PARTIAL_IMAGES,
+      extraHeaders: savedDraft?.extraHeaders,
       providerDrafts,
     }
   }
@@ -399,6 +402,7 @@ export function switchApiProfileProvider(profile: ApiProfile, provider: ApiProvi
     responseFormatB64Json: savedDraft?.responseFormatB64Json,
     streamImages: nextStreamImages,
     streamPartialImages: nextStreamPartialImages,
+    extraHeaders: savedDraft?.extraHeaders,
     providerDrafts,
   }
 }
@@ -423,6 +427,7 @@ function normalizeProviderDraft(input: unknown, provider: ApiProvider, customPro
     responseFormatB64Json: input.responseFormatB64Json === true ? true : undefined,
     streamImages: typeof input.streamImages === 'boolean' ? input.streamImages : fallback.streamImages,
     streamPartialImages: normalizeStreamPartialImages(input.streamPartialImages, fallback.streamPartialImages),
+    extraHeaders: normalizeStringRecord(input.extraHeaders),
   }
 }
 
@@ -463,6 +468,7 @@ export function normalizeApiProfile(input: unknown, fallback?: Partial<ApiProfil
     responseFormatB64Json: record.responseFormatB64Json === true ? true : undefined,
     streamImages,
     streamPartialImages: normalizeStreamPartialImages(record.streamPartialImages, defaults.streamPartialImages),
+    extraHeaders: normalizeStringRecord(record.extraHeaders),
     providerDrafts: normalizeProviderDrafts(record.providerDrafts, customProviderIds),
   }
 }

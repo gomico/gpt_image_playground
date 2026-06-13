@@ -90,6 +90,7 @@ function createHeaders(profile: ApiProfile): Record<string, string> {
   return {
     Authorization: `Bearer ${profile.apiKey}`,
     'Content-Type': 'application/json',
+    ...profile.extraHeaders,
   }
 }
 

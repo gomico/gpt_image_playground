@@ -1748,6 +1748,86 @@ export default function SettingsModal() {
                 </div>
               </div>
 
+              {/* 5.5 自定义请求头 */}
+              <div className="block">
+                <div className="mb-1.5 flex items-center justify-between">
+                  <span className="block text-sm text-gray-600 dark:text-gray-300">自定义请求头</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const extraHeaders = activeProfile.extraHeaders ? { ...activeProfile.extraHeaders } : {}
+                      const usedKeys = Object.keys(extraHeaders)
+                      let newKey = 'X-Custom-Header'
+                      let idx = 1
+                      while (usedKeys.includes(newKey)) {
+                        newKey = `X-Custom-Header-${idx}`
+                        idx++
+                      }
+                      extraHeaders[newKey] = ''
+                      updateActiveProfile({ extraHeaders }, true)
+                    }}
+                    className="flex items-center gap-1 text-xs text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 transition-colors"
+                  >
+                    <PlusIcon className="h-3.5 w-3.5" />
+                    添加
+                  </button>
+                </div>
+                <div className="space-y-2">
+                  {(() => {
+                    const entries = activeProfile.extraHeaders ? Object.entries(activeProfile.extraHeaders) : []
+                    if (entries.length === 0) {
+                      return (
+                        <div className="text-xs text-gray-400 dark:text-gray-500 italic">
+                          未设置自定义请求头。
+                        </div>
+                      )
+                    }
+                    return entries.map(([key, value], index) => (
+                      <div key={`${key}-${index}`} className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={key}
+                          onChange={(e) => {
+                            const extraHeaders = { ...activeProfile.extraHeaders }
+                            delete extraHeaders[key]
+                            extraHeaders[e.target.value] = value
+                            updateActiveProfile({ extraHeaders }, true)
+                          }}
+                          placeholder="Header 名称"
+                          className="flex-1 rounded-xl border border-gray-200/70 bg-white/60 px-3 py-2 text-xs text-gray-700 outline-none transition focus:border-blue-300 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-gray-200 dark:focus:border-blue-500/50"
+                        />
+                        <span className="text-gray-400 shrink-0">:</span>
+                        <input
+                          type="text"
+                          value={value}
+                          onChange={(e) => {
+                            const extraHeaders = { ...activeProfile.extraHeaders, [key]: e.target.value }
+                            updateActiveProfile({ extraHeaders }, true)
+                          }}
+                          placeholder="值"
+                          className="flex-[2] rounded-xl border border-gray-200/70 bg-white/60 px-3 py-2 text-xs text-gray-700 outline-none transition focus:border-blue-300 dark:border-white/[0.08] dark:bg-white/[0.03] dark:text-gray-200 dark:focus:border-blue-500/50"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const extraHeaders = { ...activeProfile.extraHeaders }
+                            delete extraHeaders[key]
+                            updateActiveProfile({ extraHeaders }, true)
+                          }}
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-gray-400 opacity-60 transition-all hover:bg-red-50 hover:text-red-500 hover:opacity-100 dark:hover:bg-red-500/10"
+                          aria-label="删除请求头"
+                        >
+                          <TrashIcon className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))
+                  })()}
+                </div>
+                <div data-selectable-text className="mt-1.5 text-xs text-gray-500 dark:text-gray-500">
+                  自定义请求头将随每次 API 请求一起发送，可用于身份认证、网关路由等场景。<code className="rounded bg-gray-100 px-1 py-0.5 dark:bg-white/[0.06]">Authorization</code> 由 API Key 自动管理，在此设置将被覆盖。
+                </div>
+              </div>
+
               {/* 6. API 接口（Images/Responses） */}
               {activeProfile.provider === 'openai' && (
                 <div className="block">
